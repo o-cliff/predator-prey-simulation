@@ -29,6 +29,17 @@ This system exhibits:
 
 ---
 
+### Mathematical Model
+We model the system using a logistic Lotka–Volterra framework:
+
+dR/dt = (α − β)R(1 − R/K) − γRF  
+dF/dt = λRF − ξF  
+
+- The logistic term introduces a carrying capacity for the prey
+- Predator growth depends on prey interaction
+
+---
+
 ## Phase Space Analysis
 
 ### Phase Portraits (Different Parameter Regimes)
