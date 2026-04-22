@@ -1,0 +1,38 @@
+(*Logistic Predator\[Dash]Prey System*)(*Parameters*)
+\[Alpha] = 1.5;
+\[Beta] = 1; (*prey growth rate*)
+\[Gamma] = 0.05; (*predation rate*)
+\[Xi] = 0.3; (*predator death rate*)
+\[Lambda] = 0.01; (*predator efficiency*)
+K = 300; (*carrying capacity*)
+
+(*System of differential equations*)
+eqs = {x’[t] == (\[Alpha] - \[Beta]) x[t] (1 - x[t]/K) - \[Gamma] x[t] y[t],
+		y’[t] == \[Lambda] x[t] y[t] - \[Xi] y[t],
+		x[0] == 100,(*initial rabbits*) y[0] == 20 (*initial foxes*)};
+
+(*Solve numerically*)
+sol = NDSolve[eqs, {x, y}, {t, 0, 200}];
+
+(*Plot time evolution of populations*)
+Plot[Evaluate[{x[t], y[t]} /. sol], {t, 0, 200},
+	PlotLegends -> {"Rabbits (x)", "Foxes (y)"},
+	PlotStyle -> {Green, Red}, Frame -> True,
+	FrameLabel -> {"Time", "Population"}, GridLines -> Automatic,
+	PlotRange -> All, ImageSize -> Large]
+
+(*Phase-space (x\[Dash]y) trajectory*)
+ParametricPlot[Evaluate[{x[t], y[t]} /. sol], {t, 0, 200},
+	Frame -> True, FrameLabel -> {"Rabbits (x)", "Foxes (y)"},
+	PlotStyle -> {Thick, Blue}, GridLines -> Automatic,
+	ImageSize -> Large]
+
+(*Add equilibrium points*)
+xStar = \[Xi]/\[Lambda];
+yStar = ((\[Alpha] - \[Beta])/\[Gamma]) (1 - \[Xi]/(\[Lambda] K));
+GraphicsRow[{ParametricPlot[Evaluate[{x[t], y[t]} /. sol], {t, 0, 200},
+		PlotStyle -> {Thick, Blue},
+	Epilog -> {Red, PointSize[Large], Point[{xStar, yStar}],
+			Text[Style["Equilibrium", 12, Bold, Red], {xStar + 10, yStar + 5}]},
+		Frame -> True, FrameLabel -> {"Rabbits (x)", "Foxes (y)"},
+	GridLines -> Automatic, ImageSize -> 500]}]

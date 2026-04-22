@@ -1,0 +1,41 @@
+(*Logistic Predator\[Dash]Prey Phase Portrait*)ClearAll["Global‘*"]
+
+(*---Parameters---*)
+\[Alpha] = 1.5; (*prey growth rate*)
+\[Beta] = 1.0; (*prey loss rate*)
+\[Gamma] = 0.05; (*predation rate*)
+\[Xi] = 0.3; (*predator death rate*)
+\[Lambda] = 0.01; (*predator efficiency*)
+K = 300; (*carrying capacity*)
+
+(*---Define the ODE system---*)
+system[x0_, y0_] :=
+	NDSolve[{x’[t] == (\[Alpha] - \[Beta]) x[t] (1 - x[t]/K) - \[Gamma] x[t] y[t], 
+			y’[t] == \[Lambda] x[t] y[t] - \[Xi] y[t], x[0] == x0,
+			y[0] == y0}, {x, y}, {t, 0, 200}][[1]]
+
+(*---Equilibrium point---*)
+xStar = \[Xi]/\[Lambda];
+yStar = ((\[Alpha] - \[Beta])/\[Gamma]) (1 - \[Xi]/(\[Lambda] K));
+
+(*---Initial conditions---*)
+initialConditions = {{50, 10}, {100, 20}, {150, 25}, {200, 40}, 
+					{250, 15}, {80, 30}};
+
+(*---Generate trajectories---*)
+trajectories =
+	Table[Module[{x0 = ic[[1]], y0 = ic[[2]]},
+		ParametricPlot[
+			Evaluate[{x[t], y[t]} /. system[x0, y0]], {t, 0, 200},
+			PlotStyle -> {Thick,
+				ColorData["Rainbow"][i/Length[initialConditions]]}]], {i,
+		Length[initialConditions]}, {ic, {initialConditions[[i]]}}] //
+	Flatten;
+
+(*---Combine and show all trajectories---*)
+Show[trajectories,
+	Graphics[{Red, PointSize[Large], Point[{xStar, yStar}],
+			Text[Style["Equilibrium", 12, Bold, Red], {xStar + 10, yStar + 5}]}],
+		Frame -> True, FrameLabel -> {"Rabbits (x)", "Foxes (y)"},
+	PlotLabel -> "Phase Portrait of Logistic Predator\[Dash]Prey System",
+		GridLines -> Automatic, ImageS
